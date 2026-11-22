@@ -4,6 +4,8 @@ This is my first document stored in Git.
 
 **[All Packet Tracer labs](Packet-Tracer/README.md)** · **[Class Documents](Class-Documents/README.md)**
 
+**[Comprehensive study guide](Comprehensive-Study-Guide.md)** · **[Hands-on switch command reference](Switch-Configuration-Commands.md)**
+
 ## Modules
 
 | Module | Open directly |
