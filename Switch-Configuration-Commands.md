@@ -1,0 +1,80 @@
+# Cisco IOS Switch Configuration Commands
+
+Replace values in `<angle brackets>` with the values given in the task. Type commands without the IOS prompt.
+
+## 1. Basic setup and console access
+
+Start at `Switch>` on each switch.
+
+```text
+enable
+configure terminal
+hostname <switch-name>
+no ip domain-lookup
+enable secret <privileged-password>
+line console 0
+password <console-password>
+login
+exit
+service password-encryption
+banner motd #Authorized access only.#
+end
+```
+
+- Use the exact banner text if one is provided. The `#` characters mark the beginning and end of the message.
+- If the lab explicitly asks for the legacy password as well, enter `enable password <legacy-password>` at `(config)#`. When both are set, IOS uses `enable secret` for privileged EXEC access.
+- If IOS rejects `no ip domain-lookup`, use `no ip domain lookup` at `(config)#`.
+
+## 2. Assign the switch management IP address
+
+Start at the privileged EXEC prompt, such as `S1#`. Use the VLAN, IP address, and subnet mask specified in the task.
+
+```text
+configure terminal
+interface vlan <vlan-id>
+ip address <switch-ip> <subnet-mask>
+no shutdown
+end
+```
+
+For the class connectivity lab, the management interface is VLAN 1.
+
+| Switch | Interface command | Address command |
+| --- | --- | --- |
+| S1 | `interface vlan 1` | `ip address 192.168.1.253 255.255.255.0` |
+| S2 | `interface vlan 1` | `ip address 192.168.1.254 255.255.255.0` |
+
+If the task specifies a gateway for management traffic to other networks, enter `ip default-gateway <gateway-ip>` at `(config)#` on the Layer 2 switch.
+
+## 3. Verify, test, and save
+
+Run these commands from the `#` prompt.
+
+| Command | What to check |
+| --- | --- |
+| `show running-config` | Active hostname, passwords, banner, and interface settings |
+| `show ip interface brief` | Management IP and interface status. Look for `up/up` on the management VLAN. |
+| `show interfaces vlan <vlan-id>` | Detailed status for the management interface |
+| `show vlan brief` | VLANs and access-port assignments |
+| `show mac address-table` | MAC addresses the switch learned after traffic passes |
+| `ping <destination-ip>` | IP connectivity to a PC or the other switch |
+| `copy running-config startup-config` | Save the current configuration. Press Enter to accept the default destination filename. |
+| `show startup-config` | Confirm the saved settings in NVRAM |
+
+From S1, use `ping 192.168.1.254` to test S2 in the class lab. If the first ping loses a packet, retry after ARP has had time to resolve. If the VLAN interface stays down, check that the VLAN exists and has at least one active Layer 2 port carrying it.
+
+From the console, `exit` at the `#` prompt ends the session. Reopen it to test the console password, then enter `enable` to test the privileged password.
+
+## IOS prompt and shortcut reference
+
+| Prompt or shortcut | Use |
+| --- | --- |
+| `Switch>` | User EXEC. Enter `enable` to reach privileged EXEC. |
+| `Switch#` | Privileged EXEC. Enter `configure terminal` to make changes. |
+| `Switch(config)#` | Global configuration. Set hostname, passwords, banner, and gateway here. |
+| `Switch(config-line)#` | Line configuration. Set the console `password` and `login` here. |
+| `Switch(config-if)#` | Interface configuration. Set the management IP and enter `no shutdown` here. |
+| `exit` | Go back one level from a configuration prompt. |
+| `end` or Ctrl+Z | Return to privileged EXEC from configuration mode. |
+| `?` | Show valid commands or arguments at the current prompt. |
+| `conf t`, `show run`, `copy run start` | Short forms for configuring, reviewing, and saving. |
