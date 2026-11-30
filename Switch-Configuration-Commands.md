@@ -1,4 +1,4 @@
-# Cisco IOS Switch Configuration Commands
+# Cisco IOS Switch and Router Configuration Commands
 
 Replace values in `<angle brackets>` with the values given in the task. Type commands without the IOS prompt.
 
@@ -78,3 +78,64 @@ From the console, `exit` at the `#` prompt ends the session. Reopen it to test t
 | `end` or Ctrl+Z | Return to privileged EXEC from configuration mode. |
 | `?` | Show valid commands or arguments at the current prompt. |
 | `conf t`, `show run`, `copy run start` | Short forms for configuring, reviewing, and saving. |
+
+## 4. Router setup and SSH access over VTY
+
+Start from the router console. Use the interface, IP address, mask, and credentials assigned in your lab. VTY lines are the virtual terminal lines used for remote CLI sessions.
+
+### Configure the router and its LAN interface
+
+```text
+enable
+configure terminal
+hostname R1
+enable secret <privileged-password>
+line console 0
+password <console-password>
+login
+exit
+service password-encryption
+banner motd #Authorized access only.#
+interface <lan-interface>
+description LAN connection
+ip address <router-ip> <subnet-mask>
+no shutdown
+exit
+```
+
+Use `show ip interface brief` to identify interface names, such as `GigabitEthernet0/0` or `GigabitEthernet0/0/0`. Repeat the interface commands for each routed port the lab requires. Set the PC's default gateway to the address of the router interface on its LAN.
+
+### Enable SSH on the VTY lines
+
+Continue from `R1(config)#`.
+
+```text
+ip domain-name <lab-domain>
+username <ssh-user> secret <ssh-password>
+crypto key generate rsa modulus 2048
+ip ssh version 2
+line vty 0 4
+login local
+transport input ssh
+exec-timeout 5 0
+end
+```
+
+- Set the hostname and domain name before generating the RSA keys. If IOS prompts for the modulus interactively, enter `crypto key generate rsa` and supply the lab's required key size at the prompt.
+- Use `line vty ?` to check the supported range. If the router also has lines 5–15, apply the same three VTY settings to those lines.
+- `login local` uses the router's local username and secret. `transport input ssh` limits inbound VTY sessions to SSH. `exec-timeout 5 0` closes an idle session after five minutes.
+
+### Verify SSH and save
+
+On the router, run `show ip interface brief` and check that the LAN interface is `up/up`. Use `show ip ssh` to check SSH status and `show running-config` to review the VTY settings.
+
+From a Packet Tracer PC's Command Prompt, run:
+
+```text
+ping <router-ip>
+ssh -l <ssh-user> <router-ip>
+```
+
+Enter the local user's secret at the SSH password prompt. On the router, save with `copy running-config startup-config` and accept the default destination filename.
+
+[Cisco router SSH configuration reference](https://www.cisco.com/c/en/us/support/docs/security-vpn/secure-shell-ssh/4145-ssh.html)
