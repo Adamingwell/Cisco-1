@@ -79,7 +79,7 @@ From the console, `exit` at the `#` prompt ends the session. Reopen it to test t
 | `?` | Show valid commands or arguments at the current prompt. |
 | `conf t`, `show run`, `copy run start` | Short forms for configuring, reviewing, and saving. |
 
-## 4. Router setup and SSH access over VTY
+## 4. Router setup and Telnet access over VTY
 
 Start from the router console. Use the interface, IP address, mask, and credentials assigned in your lab. VTY lines are the virtual terminal lines used for remote CLI sessions.
 
@@ -89,6 +89,7 @@ Start from the router console. Use the interface, IP address, mask, and credenti
 enable
 configure terminal
 hostname R1
+no ip domain-lookup
 enable secret <privileged-password>
 line console 0
 password <console-password>
@@ -105,37 +106,67 @@ exit
 
 Use `show ip interface brief` to identify interface names, such as `GigabitEthernet0/0` or `GigabitEthernet0/0/0`. Repeat the interface commands for each routed port the lab requires. Set the PC's default gateway to the address of the router interface on its LAN.
 
-### Enable SSH on the VTY lines
+### Enable Telnet on the VTY lines
 
-Continue from `R1(config)#`.
+Continue from `R1(config)#`. The same commands also work on a switch.
 
 ```text
-ip domain-name <lab-domain>
-username <ssh-user> secret <ssh-password>
-crypto key generate rsa modulus 2048
-ip ssh version 2
 line vty 0 4
-login local
-transport input ssh
-exec-timeout 5 0
+password <vty-password>
+login
+transport input telnet
 end
 ```
 
-- Set the hostname and domain name before generating the RSA keys. If IOS prompts for the modulus interactively, enter `crypto key generate rsa` and supply the lab's required key size at the prompt.
-- Use `line vty ?` to check the supported range. If the router also has lines 5–15, apply the same three VTY settings to those lines.
-- `login local` uses the router's local username and secret. `transport input ssh` limits inbound VTY sessions to SSH. `exec-timeout 5 0` closes an idle session after five minutes.
+- `password` sets the VTY password; `login` requires it when connecting.
+- `transport input telnet` permits Telnet connections.
+- Use `line vty ?` to check the supported range. If lines 5–15 exist, configure them the same way if required by the lab.
+- Telnet uses TCP port 23 and sends traffic without encryption. Use it for the classroom lab.
 
-### Verify SSH and save
+### Verify Telnet and save
 
-On the router, run `show ip interface brief` and check that the LAN interface is `up/up`. Use `show ip ssh` to check SSH status and `show running-config` to review the VTY settings.
-
-From a Packet Tracer PC's Command Prompt, run:
+On the router or switch:
 
 ```text
-ping <router-ip>
-ssh -l <ssh-user> <router-ip>
+show ip interface brief
+show running-config
+copy running-config startup-config
 ```
 
-Enter the local user's secret at the SSH password prompt. On the router, save with `copy running-config startup-config` and accept the default destination filename.
+From a Packet Tracer PC's Command Prompt:
 
-[Cisco router SSH configuration reference](https://www.cisco.com/c/en/us/support/docs/security-vpn/secure-shell-ssh/4145-ssh.html)
+```text
+ping <device-ip>
+telnet <device-ip>
+```
+
+Use the router interface IP or switch management VLAN IP. Enter the VTY password when prompted, then use `enable` and the privileged password to enter privileged EXEC mode. Use `exit` to disconnect.
+
+## 5. Complete router configuration example
+
+Replace all placeholders with the assigned lab values.
+
+```text
+enable
+configure terminal
+hostname R1
+no ip domain-lookup
+enable secret <privileged-password>
+line console 0
+password <console-password>
+login
+exit
+line vty 0 4
+password <vty-password>
+login
+transport input telnet
+exit
+service password-encryption
+banner motd #Authorized access only.#
+interface <lan-interface>
+ip address <router-ip> <subnet-mask>
+no shutdown
+end
+show ip interface brief
+copy running-config startup-config
+```
