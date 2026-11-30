@@ -44,7 +44,24 @@ For the class connectivity lab, the management interface is VLAN 1.
 | S1 | `interface vlan 1` | `ip address 192.168.1.253 255.255.255.0` |
 | S2 | `interface vlan 1` | `ip address 192.168.1.254 255.255.255.0` |
 
-If the task specifies a gateway for management traffic to other networks, enter `ip default-gateway <gateway-ip>` at `(config)#` on the Layer 2 switch.
+### Set the switch default gateway
+
+On a Layer 2 switch, use the IP address of the router interface on the same VLAN and subnet as the switch's management IP. The switch uses this gateway for its own management traffic to remote networks, such as replies to a Telnet session from another subnet.
+
+Start at the privileged EXEC prompt, such as `S1#`.
+
+```text
+configure terminal
+ip default-gateway <router-interface-ip>
+end
+show running-config
+ping <router-interface-ip>
+copy running-config startup-config
+```
+
+In the running configuration, confirm the `ip default-gateway` line. The ping checks that the router is reachable on the local subnet. To verify the gateway is forwarding management traffic, also ping a known reachable IP on another subnet when your lab provides one. Press Enter to accept the default filename when saving.
+
+**Example:** If S1 and S2 use `192.168.1.253/24` and `192.168.1.254/24` and the router interface on VLAN 1 is `192.168.1.1/24`, enter `ip default-gateway 192.168.1.1` on both switches. This is a separate example from the connectivity lab where PC1 already uses `192.168.1.1`.
 
 ## 3. Verify, test, and save
 
